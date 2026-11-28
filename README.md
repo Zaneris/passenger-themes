@@ -87,11 +87,18 @@ through exactly those (`Syntax.Brace5` counts only after `Syntax.Brace4`, `Synta
 five draws the sixth depth in `Syntax.Brace1`'s colour. It may also give `SyntaxStyle.Parameter`, how a parameter is set.
 `Syntax.Parameter`, `Syntax.Local`, `Syntax.Namespace` and `Syntax.Operator` are drawn in the code's plain words in
 Passenger's own theme; a file that leaves them out draws them in its own `Editor.Text`, unless it is laid over a VS Code
-theme, whose own they are.
+theme, whose own they are. A C# documentation comment's markup has colours of its own beside `Syntax.DocComment`, its
+words: `Syntax.DocCommentTag` its `///` and tags, `Syntax.DocCommentAttributeName` an attribute's name (`cref`, `name`)
+and `Syntax.DocCommentAttributeValue` its value with its quotes (a `cref`'s names keep the colours of what they name), all
+set in `SyntaxStyle.DocComment`; a file that leaves them out draws them in its own `Syntax.DocComment`, unless it is laid
+over a VS Code theme.
 A file that leaves out `ButtonHover`, `ButtonPressed` or `AccentPressed`, a button's grounds under the pointer and
 pressed, has them worked out in each variant from its own colours, as Passenger's themes work them out: a plain button's
 are its `Hover` and `Selected` laid over its `Button`, and the default button's pressed goes as far past its `AccentHover`
-as that is from its `Accent`.
+as that is from its `Accent`. One that leaves out `Debug` or `TitleBar.Debug`, the Debug button's own colours, draws it in
+its own `Icon` and `TitleBar.Icon`; one that leaves out `Editor.Fine`, a measure's mark on the code where it is fine (a
+function's cognitive complexity below yellow), draws it in its own `Test.Passed`; one that leaves out `Memory.Changed`,
+a byte the debugged program changed since it last stopped, draws it in its own `Error`.
 
 ### Its background picture
 
