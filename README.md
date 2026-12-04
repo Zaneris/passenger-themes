@@ -30,10 +30,11 @@ nothing it cannot check.
 ## Your own source
 
 Any folder, GitHub repository or https address holding a `passenger-themes.json` like this one's is a source. Add it in
-Settings | Appearance | Theme sources: a folder by its full path, a repository as `owner/name` (its raw files are read at
-its default branch), or the https address the index sits under. Passenger reads a source only when you look at its
-themes, choose one or press Refresh. A single file of your own goes in with Add from File beside the Theme or Colour scheme
-list.
+Settings | Appearance | Theme sources: a folder by its full path, a repository as `owner/name` or its github.com address
+(its raw files are read at its default branch), or the https address the index sits under. Passenger reads a source only
+when you look at its themes, choose one or press Refresh, never as it starts; a source, or a file it lists, that cannot be
+read is said in Settings and changes nothing. A single file of your own goes in with Add from File beside the Theme or
+Colour scheme list: a theme or scheme file like these, or a VS Code colour theme's JSON or `.vsix`.
 
 ## A source
 
@@ -61,9 +62,14 @@ no absolute path or address, each ending `.json`). A theme's images go beside it
 }
 ```
 
-`name` is required, at most 64 characters; `description` is optional, at most 1,000. `tokens` holds values for both
-variants, `dark` and `light` for one each; a token goes in `tokens` or in `dark` and `light`, never both. Any of the
-three may be left out, as may `background`, `fonts`, `languages`, `layout` and `vscode` below.
+Every theme is laid over Passenger's own, so a file gives only what it changes. `name` is required, at most 64
+characters; `description` is optional, at most 1,000, in English. `descriptions` gives it in other languages, by each
+language's tag, each as long at most: `{"de": "Warm und ruhig: …", "pt-BR": "…", "zh-Hans": "…"}`. A person reading
+Passenger in a language reads the theme's description in it where the file gives one (a region's tag first, then its
+language's: `pt-BR`, then `pt`), else the English; where a description shows, the words before its first colon describe
+the theme in a few words. `tokens` holds values for both variants, `dark` and `light` for one each; a token goes in
+`tokens` or in `dark` and `light`, never both. Any of the three may be left out, as may `descriptions`, `background`,
+`fonts`, `icons`, `iconTheme`, `languages`, `layout`, and `base` or `vscode` below.
 
 A token is named as its key in [Tokens.axaml](https://github.com/Zaneris/passenger/blob/main/src/Passenger.App/Theme/Tokens.axaml) without `Passenger.`:
 `Frame`, `Editor.Background`, `Syntax.Keyword`, `SyntaxStyle.Comment`, `ControlRadius`, and the margins
@@ -101,6 +107,18 @@ function's cognitive complexity below yellow), draws it in its own `Test.Passed`
 a value or a byte in Memory the debugged program changed since it last stopped, draws it in its own `Warning`; one that
 leaves out `Banner.Past`, the ground of the banner over a recorded moment shown in step back debugging, draws it on its own `Banner`.
 
+A theme may give three more for its icons, which Passenger's own leaves out, drawing its icons as they are:
+`IconSaturation` and `IconBrightness`, numbers working on every icon's colours as CSS's `saturate()` and `brightness()`
+filters do (1 as drawn; 0 grey, or black; above 1 more vivid, or brighter), and `IconTint`, a colour washed over every
+icon at its opacity (`{"colour": "#E6C384", "opacity": 0.2}`), each colour of an icon taking them in that order, its alpha
+kept. Every icon in every window follows, the file icons and those a theme brings of its own (below) too. Give them in
+`dark` or `light` to set one variant's icons alone:
+
+```json
+"tokens": { "IconSaturation": 0.55, "IconBrightness": 0.9 },
+"dark": { "IconTint": { "colour": "#E6C384", "opacity": 0.15 } }
+```
+
 ### Its background picture
 
 ```json
@@ -122,9 +140,10 @@ header before anything decodes it, then decodes it with its own decoders. The re
 - `opacity`, how much of the picture shows, 0 to 0.3 (0.15 if left out). The picture is drawn over the area, its text and
   its ground alike, so every glyph keeps at least 70% of its contrast with its ground whatever the picture holds.
 - `tint`, a colour washed over the picture at a `strength` from 0 (none) to 1 (the colour alone; 0.5 if left out).
-- `places`, where it is drawn: one or more of `editor` (each editor, fitted to it), `toolWindows` (each tool window's
-  page), `frame` (the toolbar, the stripes, the editor tabs' strip and the status bar, fitted to the whole window so they
-  show one picture) and `welcome` (the Welcome screen). `["editor"]` if left out.
+- `places`, where it is drawn: one or more of `editor` (each editor, fitted to it; a preview beside it, of XAML,
+  Markdown, SVG or HTML, keeps its own ground), `toolWindows` (each tool window's page), `frame` (the toolbar, the
+  stripes, the editor tabs' strip and the status bar, fitted to the whole window so they show one picture) and `welcome`
+  (the Welcome screen). `["editor"]` if left out.
 - `fit`: `cover` (fills the area, its overflow cut off; the default), `contain` (whole inside the area), `tile` (at its own
   size, repeated) or `centre` (at its own size, once).
 - `align`: `centre` (the default), or `top`, `bottom`, `left`, `right`, or one of each, `bottom right`.
@@ -141,6 +160,45 @@ The picture is kept beside the theme when the theme is chosen, so it draws offli
 The code's and the window's family, each by its name, and the code's `size` in points (6 to 48). A family or size you
 choose in Settings wins wherever you chose one; Reset Font Size goes back to the theme's size. A family not installed
 here leaves Passenger's own.
+
+### Its own icons
+
+```json
+"icons": {
+  "FileIcon.CSharp": "icons/csharp.svg",
+  "Icon.Explorer": "icons/folder.svg",
+  "Icon.Run": { "dark": "icons/run-dark.svg", "light": "icons/run-light.svg" }
+}
+```
+
+A theme may draw any of Passenger's icons with an SVG of its own beside its file (its folders joined by `/`, no `..`),
+each named by the key Passenger draws it by: `Icon.*` for the window's icons, as
+[Icons.axaml](https://github.com/Zaneris/passenger/blob/main/src/Passenger.App/Theme/Icons.axaml) names them, and
+`FileIcon.*` for a kind of file, as
+[FileIconSet.axaml](https://github.com/Zaneris/passenger/blob/main/src/Passenger.App/Theme/FileIconSet.axaml) names them.
+An icon is the same in both variants, or `{"dark": …, "light": …}`, either of which may be left out. Every icon it names
+none for stays Passenger's, and a key Passenger does not draw is passed over and named. An SVG is drawn in its own
+colours, fitted into the icon's place; where it says `currentColor` it takes the colour Passenger draws that icon in, so a
+set of one colour follows the theme. It is at most 256 KB and read as data alone, nothing it names beside it or on the web
+read, and it is fetched and kept with the theme, as its picture is, so it draws offline.
+[docs/themes.md](https://github.com/Zaneris/passenger/blob/main/docs/themes.md#its-own-icons) says more.
+
+### Its file icon theme
+
+```json
+"iconTheme": { "id": "Catppuccin.catppuccin-vsc-icons", "theme": "Catppuccin Mocha" }
+```
+
+`iconTheme` names a VS Code file icon theme to draw the theme's files and folders: by its extension's Open VSX id
+(`publisher.name`), its label in that extension, and a `version` to pin, which may be left out; or as a file icon theme's
+JSON beside the theme's file, `{"file": "icons/theme.json"}`, its SVGs where it names them beside it. It is the same in
+both variants, or `{"dark": …, "light": …}` gives each its own. It is fetched with the theme, with every SVG it draws, and
+kept beside it, so it draws offline; Refresh takes the extension's newest version unless `version` pins one. Nothing of
+the extension runs: its JSON is read as data and its SVGs drawn as a theme's own icons are. Projects keep their kinds'
+icons, a file or folder Passenger draws apart (a project file, a Dockerfile, `.github`) keeps Passenger's where the icon
+theme names nothing for it, and the window's other icons stay Passenger's or the theme's own `icons`.
+[docs/themes.md](https://github.com/Zaneris/passenger/blob/main/docs/themes.md#its-file-icon-theme) says how a file's icon
+is found.
 
 ### The code's colours by language
 
@@ -198,16 +256,30 @@ resized the new theme's size. What you moved, floated, put among the editors, op
   a tab to go back to, where the places Go to Declaration and the like find to choose from are listed too; left out, the
   popup.
 
-What the layout arranges beyond where the windows dock (`editorTabs`, `toolWindows`, `closedWindows`, `findResults`) is each a setting of Settings | Appearance: the
+What the layout arranges beyond where the windows dock (`editorTabs`, `toolWindows`, `closedWindows`, `findResults`) is each a setting of Settings | Appearance | Layout: the
 theme's is the default there, and the place you choose wins over it whatever theme you choose, until you choose Theme
 default again.
 
 A window or place this Passenger does not have is passed over and named.
 
-## A code colour scheme
+## A theme over one Passenger carries
 
-The same shape as a theme, giving only the code's tokens: `Editor.*`, `Syntax.*`, `SyntaxStyle.*` and `Diff.*`. It is
-laid over the theme in force; `dark` gives its colours under a dark theme and `light` under a light one.
+```json
+{
+  "format": 1,
+  "name": "Cubicle in rose",
+  "base": "Cubicle",
+  "tokens": { "Accent": "#C0306A", "ControlRadius": 4 }
+}
+```
+
+`base` names a theme Passenger carries as the theme's base: `Cubicle` (square, dense and calm, a blue accent on cool
+greys), `High Contrast` (every word at WCAG AAA's 7:1), or `Passenger`, its own, which is under every theme already, so
+naming it is the same as leaving `base` out. The theme shows the base with only what it gives changed: the base gives
+every token the theme leaves out (a token the theme gives one variant alone keeps the base's for the other), its fonts,
+picture and default layout where the theme gives none, its icons for the keys the theme names none for, and its colours
+for a language beneath the theme's own for it. The base comes with Passenger, so it needs no fetching and draws offline, and a later Passenger's base is the
+theme's base from then on. A theme gives `base` or `vscode`, never both.
 
 ## A theme over a VS Code colour theme
 
@@ -232,8 +304,24 @@ The VS Code theme gives the code's colours (its token and semantic token colours
 window's where it has them; the theme's own tokens, background, fonts, languages and layout are laid over it. It shows in
 the VS Code theme's variant, dark or light, whatever Passenger's Dark or light setting says. Passenger fetches the base
 with the theme and keeps it beside it, so it draws offline. Every word and mark is held to WCAG AA: a colour too faint to
-read is moved in lightness only as far as it must. See
-[docs/themes.md](https://github.com/Zaneris/passenger/blob/main/docs/themes.md) for the colours each VS Code key gives.
+read is moved in lightness only as far as it must. Nothing of the extension runs: Passenger reads only its `package.json`
+and the theme's files, as data.
+
+A VS Code colour theme may also be chosen as it is, from Settings | Appearance | VS Code themes, which searches Open VSX's
+colour themes (asking Open VSX only while it is open, or as you choose or refresh one), or added from its JSON or `.vsix`
+with Add from File, kept as a theme laid over it.
+[docs/themes.md](https://github.com/Zaneris/passenger/blob/main/docs/themes.md#a-vs-code-color-theme) gives the colours
+each VS Code key and scope gives.
+
+## A code colour scheme
+
+The same shape as a theme, giving only the code's tokens: `Editor.*`, `Syntax.*`, `SyntaxStyle.*` and `Diff.*`, and
+`languages` as a theme gives them. It is laid over the theme in force; `dark` gives its colours under a dark theme and
+`light` under a light one. In order: the theme's tokens, the theme's for a language, the scheme's, then the scheme's for
+the language, the last laid winning. A scheme may name a carried theme as its `base` too, taking that theme's code colours
+alone, or a VS Code colour theme as its `vscode`, giving the code that theme's token and semantic colours under any theme:
+in its own variant as it draws them, and under a theme of the other variant moved in lightness, their hue kept, until they
+read at AA.
 
 ## How Passenger reads a file
 
