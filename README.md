@@ -97,8 +97,9 @@ pressed, has them worked out in each variant from its own colours, as Passenger'
 are its `Hover` and `Selected` laid over its `Button`, and the default button's pressed goes as far past its `AccentHover`
 as that is from its `Accent`. One that leaves out `Debug` or `TitleBar.Debug`, the Debug button's own colours, draws it in
 its own `Icon` and `TitleBar.Icon`; one that leaves out `Editor.Fine`, a measure's mark on the code where it is fine (a
-function's cognitive complexity below yellow), draws it in its own `Test.Passed`; one that leaves out `Memory.Changed`,
-a byte the debugged program changed since it last stopped, draws it in its own `Error`.
+function's cognitive complexity below yellow), draws it in its own `Test.Passed`; one that leaves out `Debug.Changed`,
+a value or a byte in Memory the debugged program changed since it last stopped, draws it in its own `Warning`; one that
+leaves out `Banner.Past`, the ground of the banner over a recorded moment shown in step back debugging, draws it on its own `Banner`.
 
 ### Its background picture
 
